@@ -1,0 +1,21 @@
+# Dependencies and builds
+node_modules/
+.venv/
+dist/
+build/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+*.tsbuildinfo
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Personal Claude Code settings and hook state
+.claude/settings.local.json
+CLAUDE.local.md

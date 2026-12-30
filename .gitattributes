@@ -1,0 +1,4 @@
+# One line ending everywhere, so generated files and hooks match on Windows and CI.
+* text=auto eol=lf
+*.ico binary
+*.png binary
