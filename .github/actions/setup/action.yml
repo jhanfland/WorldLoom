@@ -1,0 +1,18 @@
+name: Set up WorldLoom
+description: Installs the locked Python and Node dependencies
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        enable-cache: true
+        cache-dependency-glob: engine/uv.lock
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 26
+        cache: npm
+        cache-dependency-path: ui/package-lock.json
+    - run: uv sync --project engine --locked
+      shell: bash
+    - run: npm ci --prefix ui
+      shell: bash

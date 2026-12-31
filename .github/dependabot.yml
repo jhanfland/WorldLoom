@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /engine
+    schedule: { interval: weekly }
+    groups: { engine: { patterns: ["*"] } }
+  - package-ecosystem: npm
+    directory: /ui
+    schedule: { interval: weekly }
+    groups: { ui: { patterns: ["*"] } }
+  - package-ecosystem: github-actions
+    directories: [/, /.github/actions/setup]
+    schedule: { interval: weekly }
+    groups: { actions: { patterns: ["*"] } }
