@@ -1,7 +1,7 @@
 import { Box3, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import type { MeshRecipe, Part } from "../contracts/recipe.schema";
-import { MeshEngine } from "./MeshEngine";
+import { MeshEngine, OUTLINE_WIDTH } from "./MeshEngine";
 import { sampleRecipes } from "./samples";
 
 const engine = new MeshEngine();
@@ -13,6 +13,20 @@ function boundsOf(recipe: MeshRecipe): Box3 {
     bounds.union(geometry.boundingBox as Box3);
   }
   return bounds;
+}
+
+function expectOutlineAround(recipe: MeshRecipe): void {
+  const outline = engine.outline(recipe);
+  outline.computeBoundingBox();
+  const { min, max } = outline.boundingBox as Box3;
+  const object = boundsOf(recipe);
+  for (const axis of ["x", "y", "z"] as const) {
+    // Low-poly cylinders grow by slightly less than the full width on their flat sides.
+    for (const gap of [object.min[axis] - min[axis], max[axis] - object.max[axis]]) {
+      expect(gap).toBeGreaterThan(OUTLINE_WIDTH * 0.95);
+      expect(gap).toBeLessThanOrEqual(OUTLINE_WIDTH + 1e-6);
+    }
+  }
 }
 
 function recipeWith(part: Partial<Part>): MeshRecipe {
@@ -37,6 +51,14 @@ describe.each(sampleRecipes)("$label", (recipe) => {
       expect(size[axis]).toBeGreaterThan(recipe.size[axis] * 0.95);
     }
   });
+
+  it("has an outline that surrounds it", () => {
+    expectOutlineAround(recipe);
+  });
+});
+
+it("outlines a turned part evenly", () => {
+  expectOutlineAround(recipeWith({ size: [1, 4, 1], turn: [90, 90, 0] }));
 });
 
 it("builds one geometry per slot", () => {

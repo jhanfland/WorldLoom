@@ -6,6 +6,7 @@ every object in it. WorldLoom is a free Windows desktop app that runs entirely o
 ![A sample room with a table, three chairs and a lamp](docs/sample-scene.png)
 
 **Status:** the foundation works. The app opens, loads object recipes and draws the sample room above.
+Double-click an object to select it, and double-click empty space to clear the selection.
 Creating your own scenes starts with milestone 1.
 
 - [Run it](#run-it)
