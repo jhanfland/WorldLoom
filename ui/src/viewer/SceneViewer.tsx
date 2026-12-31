@@ -1,9 +1,9 @@
-import { OrbitControls } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { type ReactElement, useMemo } from "react";
 import type { MeshRecipe } from "../contracts/recipe.schema";
 import type { SceneDocument } from "../contracts/scene.schema";
 import { MeshEngine } from "../mesh/MeshEngine";
+import { CameraControls } from "./CameraControls";
 import { SceneObject } from "./SceneObject";
 
 interface Props {
@@ -28,7 +28,7 @@ export function SceneViewer({ scene, recipes }: Props): ReactElement {
         const recipe = recipes.get(node.recipe);
         return recipe && <SceneObject key={node.id} engine={engine} node={node} recipe={recipe} />;
       })}
-      <OrbitControls target={[0, 0.5, 0]} maxPolarAngle={Math.PI / 2.05} />
+      <CameraControls />
     </Canvas>
   );
 }
