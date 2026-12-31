@@ -7,7 +7,8 @@ every object in it. WorldLoom is a free Windows desktop app that runs entirely o
 
 **Status:** the foundation works. The app opens, loads object recipes and draws the sample room above.
 Double-click an object to select it, and hold Shift to select several. Press Escape or
-double-click empty space to clear the selection.
+double-click empty space to clear the selection. Right-click to delete what is selected. Undo and redo
+go back and forward up to 10 steps.
 Creating your own scenes starts with milestone 1.
 
 - [Run it](#run-it)
@@ -102,6 +103,7 @@ will look crude. If that matters later, a real mesh can be stored behind the sam
 | `DesktopApp` | Window, port and launch token | The only part that knows it is a desktop app |
 | `EngineClient` | Calls the API from the UI | One place for the token and errors |
 | `MeshEngine` | Recipe to geometry | No React, so it can be tested and timed alone |
+| `History` | Undo and redo | Keeps past scenes, not meshes, so deleted objects free their graphics memory |
 
 Later classes such as `SceneSource`, `SceneStyle`, `SceneEdit` and `RecipeWriter` are added when
 something uses them. There are no empty placeholders.
