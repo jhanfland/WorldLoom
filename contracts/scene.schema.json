@@ -1,0 +1,142 @@
+{
+  "$defs": {
+    "HexColor": {
+      "pattern": "^#[0-9a-f]{6}$",
+      "type": "string"
+    },
+    "Label": {
+      "maxLength": 80,
+      "minLength": 1,
+      "type": "string"
+    },
+    "RecipeId": {
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*-[0-9a-f]{8}$",
+      "type": "string"
+    },
+    "SceneNode": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "$ref": "#/$defs/Label"
+        },
+        "recipe": {
+          "$ref": "#/$defs/RecipeId"
+        },
+        "at": {
+          "$ref": "#/$defs/Vec3",
+          "description": "Position of the object's bottom center, in meters, y up"
+        },
+        "turn": {
+          "$ref": "#/$defs/Vec3",
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "description": "Degrees about x, then y, then z"
+        },
+        "scale": {
+          "$ref": "#/$defs/Size3",
+          "default": [
+            1,
+            1,
+            1
+          ]
+        },
+        "colors": {
+          "additionalProperties": {
+            "$ref": "#/$defs/HexColor"
+          },
+          "description": "Flat color for each slot in the recipe",
+          "propertyNames": {
+            "$ref": "#/$defs/Slot"
+          },
+          "title": "Colors",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "recipe",
+        "at",
+        "turn",
+        "scale",
+        "colors"
+      ],
+      "title": "SceneNode",
+      "type": "object"
+    },
+    "Size3": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        }
+      ],
+      "type": "array"
+    },
+    "Slot": {
+      "maxLength": 32,
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "type": "string"
+    },
+    "Vec3": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "type": "array"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "name": {
+      "$ref": "#/$defs/Label"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/SceneNode"
+      },
+      "title": "Nodes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "version",
+    "name",
+    "nodes"
+  ],
+  "title": "SceneDocument",
+  "type": "object"
+}

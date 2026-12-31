@@ -1,0 +1,32 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch: # Builds and checks the exe without publishing it.
+
+permissions:
+  contents: read
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # Needed to create the release.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: npm --prefix ui run build
+      - run: uv run pyinstaller worldloom.spec --noconfirm
+        working-directory: engine
+      - name: The packaged app starts and serves its scene
+        shell: pwsh
+        run: |
+          $app = Start-Process engine/dist/WorldLoom.exe --smoke-test -Wait -PassThru
+          exit $app.ExitCode
+      - if: github.ref_type == 'tag'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" engine/dist/WorldLoom.exe --verify-tag --generate-notes

@@ -1,0 +1,12 @@
+{
+  "name": "worldloom-tools",
+  "description": "Claude Code tools built for developing WorldLoom",
+  "owner": { "name": "jhanfland" },
+  "plugins": [
+    {
+      "name": "worldloom",
+      "source": "./plugins/worldloom",
+      "description": "Contract and license skills, a scene reviewer, and quiet quality hooks"
+    }
+  ]
+}

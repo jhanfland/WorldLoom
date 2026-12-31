@@ -1,0 +1,18 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: #f4ede4;
+}
+
+.message {
+  display: grid;
+  height: 100%;
+  margin: 0;
+  place-items: center;
+  color: #3d405b;
+  font:
+    600 1.25rem system-ui,
+    sans-serif;
+}

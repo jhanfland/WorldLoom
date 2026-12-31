@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "label": "dining chair", "anchor": "floor", "size": [0.45, 0.9, 0.45],
+  "parts": [
+    {"shape": "box", "size": [0.05, 0.45, 0.05], "at": [-0.2, 0.225, -0.2], "slot": "frame"},
+    {"shape": "box", "size": [0.05, 0.45, 0.05], "at": [-0.2, 0.225, 0.2], "slot": "frame"},
+    {"shape": "box", "size": [0.05, 0.45, 0.05], "at": [0.2, 0.225, -0.2], "slot": "frame"},
+    {"shape": "box", "size": [0.05, 0.45, 0.05], "at": [0.2, 0.225, 0.2], "slot": "frame"},
+    {"shape": "box", "size": [0.45, 0.05, 0.45], "at": [0, 0.475, 0], "slot": "seat"},
+    {"shape": "box", "size": [0.45, 0.4, 0.05], "at": [0, 0.7, -0.2], "slot": "frame"}
+  ]
+}
