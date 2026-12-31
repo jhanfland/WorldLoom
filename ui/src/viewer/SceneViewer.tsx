@@ -2,6 +2,7 @@ import { Canvas } from "@react-three/fiber";
 import {
   type ReactElement,
   type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
   useCallback,
   useEffect,
   useMemo,
@@ -30,14 +31,19 @@ export function SceneViewer({ scene, recipes }: Props): ReactElement {
   const [history, setHistory] = useState(() => new History(scene));
   const [selected, setSelected] = useState<string[]>([]);
   const menu = useRef<HTMLDivElement>(null);
-  const pressedAt = useRef({ x: 0, y: 0 });
+  const press = useRef({ x: 0, y: 0, moved: 0 });
 
-  const step = useCallback((direction: "undo" | "redo"): void => {
-    setHistory((current) => current[direction]());
-    // The step may have removed a selected object, which would leave the menu with nothing to act on.
-    setSelected([]);
-    menu.current?.hidePopover();
-  }, []);
+  const step = useCallback(
+    (direction: "undo" | "redo"): void => {
+      const next = history[direction]();
+      if (next === history) return;
+      setHistory(next);
+      // The step may have removed a selected object, which would leave the menu with nothing to act on.
+      setSelected([]);
+      menu.current?.hidePopover();
+    },
+    [history],
+  );
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent): void {
@@ -61,13 +67,15 @@ export function SceneViewer({ scene, recipes }: Props): ReactElement {
     if (event.type === "dblclick" && !event.shiftKey) setSelected([]);
   }
 
+  function trackPress(event: ReactPointerEvent): void {
+    const { x, y, moved } = press.current;
+    // The furthest point counts, because a drag can end where it began.
+    press.current.moved = Math.max(moved, Math.hypot(event.clientX - x, event.clientY - y));
+  }
+
   function openMenu(event: ReactMouseEvent): void {
     // Dragging with the right button pans the camera, and ends with this event too.
-    const moved = Math.hypot(
-      event.clientX - pressedAt.current.x,
-      event.clientY - pressedAt.current.y,
-    );
-    if (menu.current && selected.length > 0 && moved <= MAX_CLICK_MOVEMENT)
+    if (menu.current && selected.length > 0 && press.current.moved <= MAX_CLICK_MOVEMENT)
       openMenuAt(menu.current, event.clientX, event.clientY);
   }
 
@@ -88,8 +96,9 @@ export function SceneViewer({ scene, recipes }: Props): ReactElement {
         camera={{ position: [3, 2.6, 3.6], fov: 40 }}
         onPointerMissed={clearOnDoubleClick}
         onPointerDown={(event) => {
-          pressedAt.current = { x: event.clientX, y: event.clientY };
+          press.current = { x: event.clientX, y: event.clientY, moved: 0 };
         }}
+        onPointerMove={trackPress}
         onContextMenu={openMenu}
       >
         <color attach="background" args={["#f4ede4"]} />
