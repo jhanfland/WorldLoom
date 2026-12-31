@@ -1,0 +1,8 @@
+{
+  "name": "worldloom",
+  "version": "0.1.0",
+  "description": "Contract and license skills, a scene reviewer, and quiet quality hooks",
+  "author": { "name": "jhanfland" },
+  "repository": "https://github.com/jhanfland/WorldLoom",
+  "license": "MIT"
+}
