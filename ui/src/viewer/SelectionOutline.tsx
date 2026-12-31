@@ -13,7 +13,7 @@ import {
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 import { SELECTED_COLOR } from "./colors";
 
-const WIDTH_IN_PIXELS = 3;
+const WIDTH_IN_PIXELS = 5;
 const MAX_MARK = 255;
 
 /**
@@ -72,8 +72,8 @@ class OutlineRenderer {
         void main() {
           float here = markAt(vec2(0.0));
           float hits = 0.0;
-          for (int i = 0; i < 8; i++) {
-            float angle = float(i) * 0.7853981634;
+          for (int i = 0; i < 16; i++) {
+            float angle = float(i) * 0.3926990817;
             vec2 direction = vec2(cos(angle), sin(angle));
             // Two distances, so parts thinner than the line are not stepped over.
             hits += float(markAt(direction * width) > here);
