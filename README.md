@@ -39,11 +39,10 @@ npm --prefix ui run dev
 
 ```powershell
 npm --prefix ui run build
-cd engine
-uv run pyinstaller worldloom.spec --noconfirm
+uv run --directory engine pyinstaller worldloom.spec --noconfirm
 ```
 
-The exe keeps the interface it was built with, so run all three again after changing code.
+The exe keeps the interface it was built with, so run both again after changing code.
 
 The exe is about 19 MB. It is not signed, because certificates cost money, so Windows may show a
 warning on other computers.

@@ -3,6 +3,7 @@ import { useEffect, useMemo } from "react";
 import {
   type Camera,
   Color,
+  DepthTexture,
   NearestFilter,
   type Scene,
   ShaderMaterial,
@@ -20,18 +21,15 @@ const MAX_MARK = 255;
  * Draws a line around selected objects on the finished image. Nothing is added to the scene, so
  * clicks, shadows and neighboring objects cannot be affected.
  *
- * It first draws the scene to a hidden image, the mask, where each selected object is one flat
- * number and everything else is 0. A pixel is part of a line if a higher number is close by.
+ * It first draws two hidden images. One holds the full shapes of the selected objects, each as its
+ * own number, as if nothing stood in front of them. The other holds the unselected objects. The line
+ * goes just outside each full shape, except where an unselected object is closer to the camera.
  */
 class OutlineRenderer {
   private readonly mark = { value: 0 };
   private readonly width = { value: 0 };
-
-  private readonly mask = new WebGLRenderTarget(1, 1, {
-    // Blending two objects' numbers would give a third object's number.
-    minFilter: NearestFilter,
-    magFilter: NearestFilter,
-  });
+  private readonly shapes = createMask();
+  private readonly blockers = createMask();
 
   private readonly markMaterial = new ShaderMaterial({
     uniforms: { mark: this.mark },
@@ -42,6 +40,7 @@ class OutlineRenderer {
     fragmentShader: `
       uniform float mark;
       void main() {
+        if (mark == 0.0) discard;
         gl_FragColor = vec4(mark / ${MAX_MARK}.0, 0.0, 0.0, 1.0);
       }`,
   });
@@ -52,7 +51,9 @@ class OutlineRenderer {
       depthTest: false,
       depthWrite: false,
       uniforms: {
-        mask: { value: this.mask.texture },
+        shapes: { value: this.shapes.texture },
+        shapeDepth: { value: this.shapes.depthTexture },
+        blockerDepth: { value: this.blockers.depthTexture },
         color: { value: new Color(SELECTED_COLOR) },
         width: this.width,
       },
@@ -61,23 +62,25 @@ class OutlineRenderer {
           gl_Position = vec4(position.xy, 0.0, 1.0);
         }`,
       fragmentShader: `
-        uniform sampler2D mask;
+        uniform sampler2D shapes;
+        uniform sampler2D shapeDepth;
+        uniform sampler2D blockerDepth;
         uniform vec3 color;
         uniform float width;
 
-        float markAt(vec2 offset) {
-          return texelFetch(mask, ivec2(gl_FragCoord.xy + offset), 0).r;
-        }
-
         void main() {
-          float here = markAt(vec2(0.0));
+          ivec2 here = ivec2(gl_FragCoord.xy);
+          float mark = texelFetch(shapes, here, 0).r;
+          float blocker = texelFetch(blockerDepth, here, 0).r;
           float hits = 0.0;
-          for (int i = 0; i < 16; i++) {
+          for (int i = 0; i < 32; i++) {
             float angle = float(i) * 0.3926990817;
-            vec2 direction = vec2(cos(angle), sin(angle));
             // Two distances, so parts thinner than the line are not stepped over.
-            hits += float(markAt(direction * width) > here);
-            hits += float(markAt(direction * width * 0.5) > here);
+            float reach = i < 16 ? width : width * 0.5;
+            ivec2 there = ivec2(gl_FragCoord.xy + reach * vec2(cos(angle), sin(angle)));
+            bool isEdge = texelFetch(shapes, there, 0).r > mark;
+            bool isHidden = blocker < texelFetch(shapeDepth, there, 0).r;
+            hits += float(isEdge && !isHidden);
           }
           if (hits == 0.0) discard;
           // One hit is the outer rim. Half strength there softens the edge.
@@ -88,13 +91,35 @@ class OutlineRenderer {
   );
 
   render(gl: WebGLRenderer, scene: Scene, camera: Camera, selected: readonly string[]): void {
+    this.drawMask(gl, scene, camera, this.shapes, (id) => {
+      const index = selected.indexOf(id);
+      return index < 0 ? 0 : (index % MAX_MARK) + 1;
+    });
+    // The ground has no name. It must not hide the line where an object stands on it.
+    this.drawMask(gl, scene, camera, this.blockers, (id) =>
+      id === "" || selected.includes(id) ? 0 : 1,
+    );
+
+    this.width.value = WIDTH_IN_PIXELS * gl.getPixelRatio();
     const { autoClear } = gl;
+    gl.autoClear = false;
+    this.line.render(gl);
+    gl.autoClear = autoClear;
+  }
+
+  /** Draws each object as the number `markOf` gives for its id. Objects given 0 are left out. */
+  private drawMask(
+    gl: WebGLRenderer,
+    scene: Scene,
+    camera: Camera,
+    mask: WebGLRenderTarget,
+    markOf: (id: string) => number,
+  ): void {
     const { background, overrideMaterial } = scene;
     const shadowsUpdate = gl.shadowMap.autoUpdate;
 
     this.markMaterial.onBeforeRender = (_gl, _scene, _camera, _geometry, object) => {
-      const index = selected.indexOf(object.parent?.name ?? "");
-      this.mark.value = index < 0 ? 0 : (index % MAX_MARK) + 1;
+      this.mark.value = markOf(object.parent?.name ?? "");
       this.markMaterial.uniformsNeedUpdate = true;
     };
     // The background color would otherwise fill the mask with a number of its own.
@@ -102,26 +127,33 @@ class OutlineRenderer {
     scene.overrideMaterial = this.markMaterial;
     gl.shadowMap.autoUpdate = false;
     const size = gl.getDrawingBufferSize(new Vector2());
-    this.mask.setSize(size.x, size.y);
-    gl.setRenderTarget(this.mask);
+    mask.setSize(size.x, size.y);
+    gl.setRenderTarget(mask);
     gl.render(scene, camera);
     gl.setRenderTarget(null);
     scene.background = background;
     scene.overrideMaterial = overrideMaterial;
     gl.shadowMap.autoUpdate = shadowsUpdate;
-
-    this.width.value = WIDTH_IN_PIXELS * gl.getPixelRatio();
-    gl.autoClear = false;
-    this.line.render(gl);
-    gl.autoClear = autoClear;
   }
 
   dispose(): void {
-    this.mask.dispose();
+    for (const mask of [this.shapes, this.blockers]) {
+      mask.depthTexture?.dispose();
+      mask.dispose();
+    }
     this.markMaterial.dispose();
     (this.line.material as ShaderMaterial).dispose();
     this.line.dispose();
   }
+}
+
+function createMask(): WebGLRenderTarget {
+  return new WebGLRenderTarget(1, 1, {
+    // Blending two objects' numbers would give a third object's number.
+    minFilter: NearestFilter,
+    magFilter: NearestFilter,
+    depthTexture: new DepthTexture(1, 1),
+  });
 }
 
 /** Outlines the scene groups whose names are in `selected`. */
