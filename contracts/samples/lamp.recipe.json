@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "label": "floor lamp", "anchor": "floor", "size": [0.4, 1.6, 0.4],
+  "parts": [
+    {"shape": "cylinder", "size": [0.3, 0.03, 0.3], "at": [0, 0.015, 0], "slot": "stand"},
+    {"shape": "cylinder", "size": [0.04, 1.25, 0.04], "at": [0, 0.655, 0], "slot": "stand"},
+    {"shape": "cylinder", "size": [0.4, 0.32, 0.4], "at": [0, 1.44, 0], "slot": "shade"}
+  ]
+}

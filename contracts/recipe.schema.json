@@ -1,0 +1,142 @@
+{
+  "$defs": {
+    "Anchor": {
+      "description": "What the object rests on or hangs from.",
+      "enum": [
+        "floor",
+        "wall",
+        "ceiling",
+        "surface"
+      ],
+      "title": "Anchor",
+      "type": "string"
+    },
+    "Label": {
+      "maxLength": 80,
+      "minLength": 1,
+      "type": "string"
+    },
+    "Part": {
+      "additionalProperties": false,
+      "properties": {
+        "shape": {
+          "$ref": "#/$defs/Shape"
+        },
+        "size": {
+          "$ref": "#/$defs/Size3",
+          "description": "Full width, height, depth in meters, before turning"
+        },
+        "at": {
+          "$ref": "#/$defs/Vec3",
+          "description": "Center of the part; the object's origin is its bottom center"
+        },
+        "turn": {
+          "$ref": "#/$defs/Vec3",
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "description": "Degrees about x, then y, then z"
+        },
+        "slot": {
+          "$ref": "#/$defs/Slot",
+          "description": "Named color area, such as seat or frame. Never a color"
+        }
+      },
+      "required": [
+        "shape",
+        "size",
+        "at",
+        "turn",
+        "slot"
+      ],
+      "title": "Part",
+      "type": "object"
+    },
+    "Shape": {
+      "enum": [
+        "box",
+        "cylinder"
+      ],
+      "title": "Shape",
+      "type": "string"
+    },
+    "Size3": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        }
+      ],
+      "type": "array"
+    },
+    "Slot": {
+      "maxLength": 32,
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "type": "string"
+    },
+    "Vec3": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "type": "array"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "label": {
+      "$ref": "#/$defs/Label"
+    },
+    "anchor": {
+      "$ref": "#/$defs/Anchor"
+    },
+    "size": {
+      "$ref": "#/$defs/Size3",
+      "description": "Overall width, height, depth in meters. The front faces +z"
+    },
+    "parts": {
+      "items": {
+        "$ref": "#/$defs/Part"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "title": "Parts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "version",
+    "label",
+    "anchor",
+    "size",
+    "parts"
+  ],
+  "title": "MeshRecipe",
+  "type": "object"
+}
