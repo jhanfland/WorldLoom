@@ -1,10 +1,12 @@
 import { Canvas } from "@react-three/fiber";
-import { type ReactElement, useMemo, useState } from "react";
+import { type ReactElement, useEffect, useMemo, useState } from "react";
 import type { MeshRecipe } from "../contracts/recipe.schema";
 import type { SceneDocument } from "../contracts/scene.schema";
 import { MeshEngine } from "../mesh/MeshEngine";
 import { CameraControls } from "./CameraControls";
 import { SceneObject } from "./SceneObject";
+import { SelectionOutline } from "./SelectionOutline";
+import { select } from "./selection";
 
 interface Props {
   scene: SceneDocument;
@@ -13,19 +15,27 @@ interface Props {
 
 export function SceneViewer({ scene, recipes }: Props): ReactElement {
   const engine = useMemo(() => new MeshEngine(), []);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
+
+  useEffect(() => {
+    function clearOnEscape(event: KeyboardEvent): void {
+      if (event.key === "Escape") setSelected([]);
+    }
+    // On the window, because the 3D view never has keyboard focus.
+    window.addEventListener("keydown", clearOnEscape);
+    return () => window.removeEventListener("keydown", clearOnEscape);
+  }, []);
 
   function clearOnDoubleClick(event: MouseEvent): void {
-    if (event.type === "dblclick") setSelectedId(null);
+    // With shift held, a near miss should not throw away a selection being built up.
+    if (event.type === "dblclick" && !event.shiftKey) setSelected([]);
   }
 
   return (
     // "flat" turns off tone mapping, so faces show the exact hex colors in the scene.
-    // The stencil buffer is off by default; the selection outline needs it.
     <Canvas
       flat
       shadows
-      gl={{ stencil: true }}
       camera={{ position: [3, 2.6, 3.6], fov: 40 }}
       onPointerMissed={clearOnDoubleClick}
     >
@@ -45,13 +55,14 @@ export function SceneViewer({ scene, recipes }: Props): ReactElement {
               engine={engine}
               node={node}
               recipe={recipe}
-              selected={node.id === selectedId}
-              onSelect={setSelectedId}
+              selected={selected.includes(node.id)}
+              onSelect={(id, extend) => setSelected((ids) => select(ids, id, extend))}
             />
           )
         );
       })}
       <CameraControls />
+      <SelectionOutline selected={selected} />
     </Canvas>
   );
 }

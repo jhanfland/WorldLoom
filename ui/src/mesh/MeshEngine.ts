@@ -13,9 +13,6 @@ import type { MeshRecipe, Part, Vec3 } from "../contracts/recipe.schema";
 
 const CYLINDER_SIDES = 10;
 
-/** How far an outline reaches past its object, in meters. */
-export const OUTLINE_WIDTH = 0.015;
-
 /** Recipes turn about x, then y, then z in fixed axes. Three.js spells that order "ZYX". */
 export function toEuler([x, y, z]: Vec3): Euler {
   return new Euler(MathUtils.degToRad(x), MathUtils.degToRad(y), MathUtils.degToRad(z), "ZYX");
@@ -41,21 +38,6 @@ export class MeshEngine {
         slot,
         mergeGeometries(parts.map((part) => this.shape(part))),
       ]),
-    );
-  }
-
-  /**
-   * Returns the whole object slightly larger, as one geometry, to show around its edges.
-   *
-   * Growing each part's size keeps corners closed; pushing faces outward would split them apart.
-   */
-  outline(recipe: MeshRecipe): BufferGeometry {
-    return mergeGeometries(
-      recipe.parts.map((part) => {
-        const [width, height, depth] = part.size;
-        const grow = 2 * OUTLINE_WIDTH;
-        return this.shape({ ...part, size: [width + grow, height + grow, depth + grow] });
-      }),
     );
   }
 
